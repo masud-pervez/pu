@@ -1,0 +1,159 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Alternatively, let Prisma manage it in default path:
+// generator client {
+//   provider = "prisma-client-js"
+// }
+
+model Company {
+  id           String      @id @default(uuid())
+  name         String
+  slug         String      @unique
+  industry     String
+  logo         String
+  description  String
+  foundedYear  Int
+  mission      String
+  vision       String
+  services     String      // JSON string of list of services: string[]
+  statistics   String      // JSON string of key-value metrics: Record<string, string>
+  contactEmail String
+  websiteUrl   String
+  members      Member[]
+  leaders      Leader[]
+  projects     Project[]
+  jobPosts     JobPost[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Member {
+  id           String      @id @default(uuid())
+  name         String
+  username     String      @unique
+  photo        String
+  designation  String
+  department   String      // e.g. "Engineering", "Healthcare", "Management", "Creative"
+  skills       String      // JSON string of string[]
+  bio          String
+  journey      String      // Short story of growth in company
+  contactEmail String
+  socialLinks  String      // JSON string of Record<string, string>
+  companyId    String
+  company      Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Leader {
+  id              String      @id @default(uuid())
+  name            String
+  slug            String      @unique
+  photo           String
+  position        String
+  hierarchyLevel  Int         // 1: Founder, 2: Board, 3: Group Leadership, 4: CEO, 5: Dept Head
+  biography       String
+  responsibilities String
+  contribution    String
+  visionStatement String
+  achievements    String      // JSON string of string[]
+  socialLinks     String      // JSON string of Record<string, string>
+  companyId       String?
+  company         Company?    @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Project {
+  id          String      @id @default(uuid())
+  name        String
+  slug        String      @unique
+  category    String      // e.g. "Software", "Healthcare", "Research"
+  status      String      // e.g. "Live", "In Development", "Research", "Coming Soon"
+  description String
+  problem     String
+  solution    String
+  technology  String      // JSON string of string[]
+  timeline    String
+  results     String
+  companyId   String
+  company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model RoadmapPhase {
+  id          String      @id @default(uuid())
+  phase       Int         // 1, 2, 3, 4
+  year        String      // e.g. "2022 - Foundation", "2030 - Global Expansion"
+  title       String
+  description String
+  status      String      // e.g. "Completed", "In Progress", "Planned"
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model NewsArticle {
+  id            String      @id @default(uuid())
+  title         String
+  slug          String      @unique
+  category      String      // e.g. "Company News", "Product Launch", "Events"
+  content       String      // Markdown or HTML
+  author        String
+  featuredImage String
+  readingTime   String      // e.g. "5 min read"
+  publishDate   DateTime    @default(now())
+  seoMetadata   String      // JSON string of { title: string, description: string }
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model JobPost {
+  id               String           @id @default(uuid())
+  position         String
+  department       String           // e.g. "Engineering", "Marketing", "Healthcare"
+  location         String           // e.g. "Dhaka, Bangladesh", "Remote"
+  employmentType   String           // e.g. "Full-time", "Internship", "Part-time"
+  experience       String           // e.g. "2+ years", "Fresh Graduate"
+  responsibilities String           // JSON string of string[]
+  requirements     String           // JSON string of string[]
+  benefits         String           // JSON string of string[]
+  status           String           // e.g. "Active", "Closed"
+  companyId        String
+  company          Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  applications     JobApplication[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model JobApplication {
+  id          String      @id @default(uuid())
+  fullName    String
+  email       String
+  phone       String
+  coverLetter String
+  resumeUrl   String
+  status      String      // e.g. "Applied", "Reviewed", "Interviewing", "Accepted", "Rejected"
+  jobPostId   String
+  jobPost     JobPost     @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model AdminUser {
+  id        String      @id @default(uuid())
+  name      String
+  email     String      @unique
+  password  String      // Hashed/Plain for easy dev (in our mock credentials session)
+  role      String      // "Super Admin", "Company Admin", "HR Manager", "Content Manager", "Viewer"
+  companyId String?     // If role is Company Admin, points to their company
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
